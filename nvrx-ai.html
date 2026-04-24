@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NVRX AI — Next-Gen Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --void:#050507;--surface:#0c0c12;--panel:#111119;
+  --border:#1e1e2e;--border-bright:#2e2e4e;
+  --nvrx:#3d52f5;--nvrx-light:#637bff;--nvrx-dim:rgba(61,82,245,0.15);
+  --electric:#00f5d4;--plasma:#ff2d78;--warn:#f59e0b;
+  --success:#10b981;--text:rgba(255,255,255,0.85);
+  --text-dim:rgba(255,255,255,0.45);--text-faint:rgba(255,255,255,0.2);
+  --font-display:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;
+  --font-mono:'IBM Plex Mono',monospace;
+}
+html,body{height:100%;background:var(--void);color:#fff;font-family:var(--font-body);overflow:hidden;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* LAYOUT */
+#app{display:flex;height:100vh}
+
+/* SIDEBAR */
+#sidebar{width:260px;min-width:260px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;transition:width .25s ease,min-width .25s ease;overflow:hidden}
+#sidebar.collapsed{width:0;min-width:0}
+.sb-header{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid var(--border)}
+.sb-logo{display:flex;align-items:center;gap:8px}
+.sb-logo-icon{width:28px;height:28px;background:var(--nvrx);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:800;font-size:13px;flex-shrink:0}
+.sb-logo-text{font-family:var(--font-display);font-weight:700;font-size:14px;white-space:nowrap}
+.icon-btn{background:none;border:none;color:var(--text-dim);cursor:pointer;padding:6px;border-radius:6px;display:flex;align-items:center;justify-content:center;transition:color .15s,background .15s}
+.icon-btn:hover{color:#fff;background:rgba(255,255,255,0.06)}
+.sb-new{margin:12px;padding:10px 12px;background:rgba(61,82,245,0.1);border:1px solid rgba(61,82,245,0.2);border-radius:10px;color:#93a8ff;font-family:var(--font-display);font-weight:600;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .15s;white-space:nowrap}
+.sb-new:hover{background:rgba(61,82,245,0.2);color:#fff}
+.sb-new svg{transition:transform .2s}
+.sb-new:hover svg{transform:rotate(90deg)}
+.sb-search{margin:0 12px 8px;position:relative}
+.sb-search input{width:100%;background:var(--void);border:1px solid var(--border);border-radius:8px;padding:8px 10px 8px 32px;color:#fff;font-size:12px;font-family:var(--font-mono);outline:none;transition:border-color .15s}
+.sb-search input:focus{border-color:rgba(61,82,245,0.4)}
+.sb-search input::placeholder{color:var(--text-faint)}
+.sb-search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-faint);pointer-events:none}
+.sb-list{flex:1;overflow-y:auto;padding:4px 8px 8px}
+.sb-section-label{font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-faint);padding:8px 8px 4px;white-space:nowrap}
+.sb-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;transition:all .15s;position:relative;border:1px solid transparent}
+.sb-item:hover{background:rgba(255,255,255,0.04)}
+.sb-item.active{background:rgba(61,82,245,0.08);border-color:rgba(61,82,245,0.2)}
+.sb-item-icon{width:14px;height:14px;flex-shrink:0;opacity:.5}
+.sb-item.active .sb-item-icon{opacity:1;color:var(--nvrx-light)}
+.sb-item-content{flex:1;min-width:0}
+.sb-item-title{font-size:12px;color:rgba(255,255,255,0.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.sb-item.active .sb-item-title{color:#fff}
+.sb-item-time{font-size:10px;font-family:var(--font-mono);color:var(--text-faint);margin-top:2px}
+.sb-item-del{opacity:0;position:absolute;right:8px;background:none;border:none;color:var(--text-faint);cursor:pointer;padding:3px;border-radius:4px;display:flex;transition:all .15s}
+.sb-item:hover .sb-item-del{opacity:1}
+.sb-item-del:hover{color:#ff2d78;background:rgba(255,45,120,0.1)}
+.sb-footer{border-top:1px solid var(--border);padding:8px}
+.sb-footer-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--text-dim);font-size:12px;transition:all .15s;white-space:nowrap}
+.sb-footer-item:hover{background:rgba(255,255,255,0.04);color:#fff}
+.sb-version{padding:4px 10px;font-family:var(--font-mono);font-size:10px;color:var(--text-faint)}
+
+/* MAIN */
+#main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--void)}
+
+/* HEADER */
+#header{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;border-bottom:1px solid var(--border);background:rgba(12,12,18,0.6);backdrop-filter:blur(12px);flex-shrink:0;gap:12px}
+.header-left{display:flex;align-items:center;gap:10px;min-width:0}
+.toggle-btn{background:none;border:none;color:var(--text-dim);cursor:pointer;padding:6px;border-radius:6px;display:flex;transition:all .15s}
+.toggle-btn:hover{color:#fff;background:rgba(255,255,255,0.06)}
+.mode-btn{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--void);color:var(--text-dim);font-family:var(--font-mono);font-size:11px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.mode-btn:hover,.mode-btn.open{border-color:rgba(61,82,245,0.3);background:rgba(61,82,245,0.08);color:#fff}
+.header-title{font-size:13px;color:var(--text-faint);font-family:var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.header-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.model-btn{display:flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid var(--border);border-radius:8px;background:var(--void);color:var(--text-dim);font-family:var(--font-mono);font-size:11px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.model-btn:hover{border-color:var(--border-bright);color:#fff}
+.stop-btn{display:flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid rgba(255,45,120,0.3);border-radius:8px;background:rgba(255,45,120,0.08);color:#ff2d78;font-family:var(--font-mono);font-size:11px;cursor:pointer;transition:all .15s}
+.stop-btn:hover{background:rgba(255,45,120,0.15)}
+.stop-btn{display:none}
+
+/* DROPDOWN */
+.dropdown{position:fixed;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 40px rgba(0,0,0,0.5);z-index:1000;overflow:hidden;min-width:200px;animation:dropIn .15s ease}
+@keyframes dropIn{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
+.dropdown-item{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;transition:background .1s}
+.dropdown-item:hover{background:rgba(255,255,255,0.05)}
+.dropdown-item.active{background:rgba(61,82,245,0.1)}
+.dropdown-item-name{font-size:12px;font-family:var(--font-mono);color:rgba(255,255,255,0.8)}
+.dropdown-item.active .dropdown-item-name{color:#fff}
+.dropdown-item-desc{font-size:10px;color:var(--text-faint);margin-top:2px}
+.dropdown-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dropdown-active-dot{width:6px;height:6px;border-radius:50%;background:var(--nvrx-light);margin-left:auto;flex-shrink:0}
+
+/* API KEY BANNER */
+#api-banner{display:flex;align-items:center;gap:12px;padding:10px 20px;background:rgba(245,158,11,0.08);border-bottom:1px solid rgba(245,158,11,0.2);flex-shrink:0}
+#api-banner span{font-size:12px;color:var(--warn);font-family:var(--font-body);flex:1}
+#api-key-input{flex:1;max-width:360px;background:rgba(0,0,0,0.3);border:1px solid rgba(245,158,11,0.3);border-radius:8px;padding:6px 10px;color:#fff;font-family:var(--font-mono);font-size:12px;outline:none}
+#api-key-input:focus{border-color:rgba(245,158,11,0.6)}
+#api-key-input::placeholder{color:rgba(255,255,255,0.2)}
+.save-key-btn{background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.3);color:var(--warn);border-radius:8px;padding:6px 14px;font-size:12px;font-family:var(--font-mono);cursor:pointer;transition:all .15s;white-space:nowrap}
+.save-key-btn:hover{background:rgba(245,158,11,0.25)}
+
+/* MESSAGES */
+#messages{flex:1;overflow-y:auto;padding:0}
+#messages-inner{max-width:760px;margin:0 auto;padding:24px 20px}
+.msg{display:flex;gap:12px;margin-bottom:4px;animation:fadeUp .25s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.msg-user{flex-direction:row-reverse}
+.msg-avatar{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0;margin-top:4px}
+.msg-avatar-user{background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.6)}
+.msg-avatar-ai{background:rgba(61,82,245,0.2);border:1px solid rgba(61,82,245,0.3);color:#93a8ff;font-family:var(--font-display)}
+.msg-content{flex:1;min-width:0}
+.msg-user .msg-content{display:flex;flex-direction:column;align-items:flex-end}
+.msg-bubble-user{background:rgba(61,82,245,0.12);border:1px solid rgba(61,82,245,0.18);border-radius:16px 16px 4px 16px;padding:12px 16px;font-size:14px;color:rgba(255,255,255,0.9);line-height:1.6;max-width:560px;white-space:pre-wrap;word-break:break-word}
+.msg-body{font-size:14px;color:var(--text);line-height:1.75;max-width:100%}
+.msg-body p{margin-bottom:.6em}
+.msg-body p:last-child{margin-bottom:0}
+.msg-body h1,.msg-body h2,.msg-body h3{font-family:var(--font-display);color:#fff;font-weight:600;margin:1.2em 0 .4em}
+.msg-body h1{font-size:1.3em}.msg-body h2{font-size:1.15em}.msg-body h3{font-size:1.05em}
+.msg-body strong{color:#fff;font-weight:600}
+.msg-body em{color:rgba(255,255,255,.7)}
+.msg-body ul,.msg-body ol{padding-left:1.3em;margin-bottom:.6em}
+.msg-body li{margin-bottom:.2em}
+.msg-body ul li::marker{color:var(--nvrx)}
+.msg-body a{color:var(--nvrx-light);text-decoration:none;border-bottom:1px solid rgba(99,123,255,.3)}
+.msg-body blockquote{border-left:3px solid var(--nvrx);padding-left:12px;color:rgba(255,255,255,.6);margin:.8em 0;font-style:italic}
+.msg-body code{font-family:var(--font-mono);font-size:.82em;background:rgba(61,82,245,.12);color:#93a8ff;padding:.12em .4em;border-radius:4px;border:1px solid rgba(61,82,245,.2)}
+.msg-body hr{border:none;border-top:1px solid var(--border);margin:1.2em 0}
+.msg-meta{display:flex;align-items:center;gap:10px;margin-top:6px;opacity:0;transition:opacity .2s}
+.msg:hover .msg-meta{opacity:1}
+.msg-meta-btn{background:none;border:none;color:var(--text-faint);font-size:10px;font-family:var(--font-mono);cursor:pointer;display:flex;align-items:center;gap:4px;padding:2px 6px;border-radius:4px;transition:all .15s}
+.msg-meta-btn:hover{color:rgba(255,255,255,.6);background:rgba(255,255,255,.05)}
+.msg-model{margin-left:auto;font-size:10px;font-family:var(--font-mono);color:var(--text-faint)}
+
+/* CODE BLOCK */
+.code-block{background:rgba(0,0,0,.5);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:.8em 0}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:rgba(255,255,255,.02);border-bottom:1px solid var(--border)}
+.code-lang{font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-faint)}
+.code-copy{background:rgba(255,255,255,.06);border:none;border-radius:5px;color:var(--text-dim);font-family:var(--font-mono);font-size:10px;padding:3px 10px;cursor:pointer;display:flex;align-items:center;gap:4px;transition:all .15s}
+.code-copy:hover{background:rgba(255,255,255,.1);color:#fff}
+.code-copy.copied{background:rgba(16,185,129,.15);color:var(--success)}
+pre.code-pre{margin:0;padding:16px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.65;color:#cdd6f4}
+pre.code-pre .kw{color:#cba6f7}
+pre.code-pre .str{color:#a6e3a1}
+pre.code-pre .num{color:#fab387}
+pre.code-pre .cmt{color:#6c7086;font-style:italic}
+pre.code-pre .fn{color:#89b4fa}
+pre.code-pre .prop{color:#89dceb}
+
+/* THINKING */
+#thinking{display:none;padding:12px 0}
+.thinking-inner{display:flex;gap:12px;align-items:center}
+.thinking-dots{display:flex;gap:4px;padding:10px 14px;background:var(--panel);border:1px solid var(--border);border-radius:16px 16px 16px 4px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--nvrx-light);animation:think 1.4s ease-in-out infinite}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes think{0%,80%,100%{transform:scale(0);opacity:.5}40%{transform:scale(1);opacity:1}}
+
+/* WELCOME */
+#welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;padding:40px 20px;text-align:center}
+.welcome-logo{width:64px;height:64px;background:var(--nvrx);border-radius:18px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:900;font-size:26px;margin:0 auto 20px;box-shadow:0 0 30px rgba(61,82,245,.4),0 0 80px rgba(61,82,245,.15);animation:glow 2s ease-in-out infinite alternate}
+@keyframes glow{from{box-shadow:0 0 20px rgba(61,82,245,.3)}to{box-shadow:0 0 40px rgba(61,82,245,.6),0 0 80px rgba(61,82,245,.2)}}
+.welcome-ring{width:88px;height:88px;border:1px solid rgba(61,82,245,.2);border-radius:24px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;animation:pulseRing 3s ease-in-out infinite}
+@keyframes pulseRing{0%,100%{border-color:rgba(61,82,245,.1)}50%{border-color:rgba(61,82,245,.35)}}
+.welcome-h1{font-family:var(--font-display);font-size:28px;font-weight:700;margin-bottom:8px}
+.welcome-sub{color:var(--text-dim);font-size:14px;max-width:380px;line-height:1.6;margin-bottom:8px}
+.welcome-status{display:flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:11px;color:var(--text-faint);margin-bottom:32px}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--electric);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+.starters{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:580px;margin-bottom:24px}
+.starter{display:flex;align-items:flex-start;gap:12px;padding:14px;background:var(--panel);border:1px solid var(--border);border-radius:12px;cursor:pointer;text-align:left;transition:all .2s;position:relative;overflow:hidden}
+.starter::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(61,82,245,.05),transparent);opacity:0;transition:opacity .2s}
+.starter:hover{border-color:rgba(61,82,245,.3);transform:translateY(-1px)}
+.starter:hover::after{opacity:1}
+.starter-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+.starter-label{font-family:var(--font-display);font-weight:600;font-size:13px;color:rgba(255,255,255,.8);margin-bottom:3px}
+.starter:hover .starter-label{color:#fff}
+.starter-desc{font-size:11px;color:var(--text-faint);line-height:1.4}
+.template-row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.template-chip{padding:5px 12px;background:var(--void);border:1px solid var(--border);border-radius:8px;font-size:11px;font-family:var(--font-mono);color:var(--text-dim);cursor:pointer;transition:all .15s}
+.template-chip:hover{border-color:var(--border-bright);color:rgba(255,255,255,.7)}
+
+/* INPUT AREA */
+#input-area{padding:12px 20px 14px;border-top:1px solid var(--border);background:rgba(12,12,18,.5);backdrop-filter:blur(12px);flex-shrink:0}
+.mode-shortcuts{display:flex;gap:6px;margin-bottom:8px;overflow-x:auto;scrollbar-width:none}
+.mode-shortcuts::-webkit-scrollbar{display:none}
+.mode-chip{display:flex;align-items:center;gap:4px;padding:4px 10px;border-radius:8px;border:1px solid transparent;font-family:var(--font-mono);font-size:11px;color:var(--text-faint);cursor:pointer;transition:all .15s;white-space:nowrap;background:none}
+.mode-chip:hover{color:rgba(255,255,255,.6);background:rgba(255,255,255,.04)}
+.mode-chip.active{background:rgba(61,82,245,.1);border-color:rgba(61,82,245,.2);color:#93a8ff}
+.input-box{background:var(--panel);border:1px solid var(--border);border-radius:16px;transition:border-color .2s;position:relative}
+.input-box:focus-within{border-color:rgba(61,82,245,.35)}
+#msg-input{width:100%;background:none;border:none;outline:none;padding:14px 16px 4px;color:#fff;font-family:var(--font-body);font-size:14px;resize:none;line-height:1.6;min-height:52px;max-height:200px;overflow-y:auto}
+#msg-input::placeholder{color:var(--text-faint)}
+.input-footer{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 10px}
+.input-actions{display:flex;align-items:center;gap:4px}
+.input-hint{font-family:var(--font-mono);font-size:10px;color:var(--text-faint);display:flex;align-items:center;gap:4px}
+.send-btn{width:36px;height:36px;background:var(--nvrx);border:none;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;flex-shrink:0}
+.send-btn:hover:not(:disabled){background:#2d3eea;transform:translateY(-1px);box-shadow:0 4px 20px rgba(61,82,245,.4)}
+.send-btn:disabled{background:rgba(255,255,255,.06);cursor:not-allowed}
+.send-btn.stop-mode{background:rgba(255,45,120,.15);border:1px solid rgba(255,45,120,.3)}
+.send-btn.stop-mode:hover{background:rgba(255,45,120,.25)}
+.input-note{text-align:center;font-family:var(--font-mono);font-size:10px;color:var(--text-faint);margin-top:6px}
+
+@media(max-width:640px){
+  #sidebar{position:fixed;z-index:100;height:100%;top:0;left:0;transform:translateX(0);transition:transform .25s ease}
+  #sidebar.collapsed{width:260px;transform:translateX(-100%)}
+  .starters{grid-template-columns:1fr}
+  .welcome-h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div class="sb-header">
+      <div class="sb-logo">
+        <div class="sb-logo-icon">N</div>
+        <span class="sb-logo-text">NVRX AI</span>
+      </div>
+      <button class="icon-btn" onclick="toggleSidebar()" title="Close sidebar">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+    <button class="sb-new" onclick="newChat()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      New conversation
+    </button>
+    <div class="sb-search">
+      <svg class="sb-search-icon" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="Search chats..." oninput="filterChats(this.value)" id="search-input">
+    </div>
+    <div class="sb-list" id="sb-list"></div>
+    <div class="sb-footer">
+      <div class="sb-footer-item" onclick="clearAll()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        Clear history
+      </div>
+      <div class="sb-version">NVRX AI v1.0 · Beta</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main id="main">
+    <!-- HEADER -->
+    <header id="header">
+      <div class="header-left">
+        <button class="toggle-btn" onclick="toggleSidebar()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+        </button>
+        <button class="mode-btn" onclick="toggleModeMenu(event)" id="mode-btn">
+          <span id="mode-icon">🧠</span>
+          <span id="mode-label">Default</span>
+          <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <span class="header-title" id="header-title">New Conversation</span>
+      </div>
+      <div class="header-right">
+        <button class="stop-btn" id="stop-btn" onclick="stopGeneration()">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+          Stop
+        </button>
+        <button class="model-btn" onclick="toggleModelMenu(event)">
+          <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+          <span id="model-label">Claude Sonnet 4</span>
+          <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- API BANNER -->
+    <div id="api-banner">
+      <svg width="14" height="14" fill="none" stroke="#f59e0b" stroke-width="2" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>Add your Anthropic API key to enable NVRX AI</span>
+      <input type="password" id="api-key-input" placeholder="sk-ant-api03-..." autocomplete="off">
+      <button class="save-key-btn" onclick="saveApiKey()">Save key</button>
+    </div>
+
+    <!-- MESSAGES -->
+    <div id="messages">
+      <div id="messages-inner">
+        <div id="welcome"></div>
+        <div id="thinking">
+          <div class="thinking-inner">
+            <div class="msg-avatar msg-avatar-ai">N</div>
+            <div class="thinking-dots">
+              <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INPUT -->
+    <div id="input-area">
+      <div class="mode-shortcuts" id="mode-shortcuts"></div>
+      <div class="input-box">
+        <textarea id="msg-input" placeholder="Ask NVRX anything… (Shift+Enter for new line)" rows="1"
+          oninput="autoResize(this)" onkeydown="handleKey(event)"></textarea>
+        <div class="input-footer">
+          <div class="input-actions">
+            <button class="icon-btn" title="Templates" onclick="showTemplates()">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </button>
+          </div>
+          <div class="input-hint">
+            <svg width="9" height="9" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 10 4 15 9 20"/><path d="M20 4h-7a4 4 0 00-4 4v7"/></svg>
+            Enter to send
+          </div>
+          <button class="send-btn" id="send-btn" onclick="sendMessage()" disabled>
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="input-note">NVRX can make mistakes. Verify critical code before deploying.</div>
+    </div>
+  </main>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let state = {
+  apiKey: localStorage.getItem('nvrx_api_key') || '',
+  conversations: JSON.parse(localStorage.getItem('nvrx_convos') || '[]'),
+  activeId: null,
+  mode: 'default',
+  model: 'claude-sonnet-4-20250514',
+  isStreaming: false,
+  abortController: null,
+  searchQuery: ''
+};
+
+const MODES = [
+  { id:'default',  label:'Default',  icon:'🧠', color:'#fff',      desc:'General intelligence' },
+  { id:'code',     label:'Code',     icon:'💻', color:'#637bff',   desc:'Code generation & review' },
+  { id:'webdev',   label:'Web Dev',  icon:'🌐', color:'#00f5d4',   desc:'HTML, CSS, React, Next.js' },
+  { id:'business', label:'Business', icon:'⚡', color:'#f59e0b',   desc:'Strategy & market analysis' },
+  { id:'debug',    label:'Debug',    icon:'🔬', color:'#ff2d78',   desc:'Error audit & auto-fix' },
+  { id:'creative', label:'Creative', icon:'💡', color:'#10b981',   desc:'Ideas & creative work' }
+];
+const MODELS = [
+  { id:'claude-sonnet-4-20250514', name:'Claude Sonnet 4', provider:'anthropic' },
+  { id:'claude-haiku-4-5-20251001', name:'Claude Haiku', provider:'anthropic' },
+];
+const STARTERS = [
+  { icon:'💻', bg:'rgba(61,82,245,.12)', label:'Write a React hook', mode:'code',
+    prompt:'Write a production-ready custom React hook for managing async data fetching with loading, error, and cache states. Include TypeScript types and usage examples.' },
+  { icon:'🔬', bg:'rgba(255,45,120,.12)', label:'Debug my code', mode:'debug',
+    prompt:'I have a bug in my code. Audit it for issues and fix everything:\n\n```\n// paste your code here\n```' },
+  { icon:'🌐', bg:'rgba(0,245,212,.1)', label:'Build a component', mode:'webdev',
+    prompt:'Build a modern animated card component with hover effects, dark theme, using Tailwind CSS and React. Make it production-ready with proper TypeScript types.' },
+  { icon:'⚡', bg:'rgba(245,158,11,.1)', label:'Validate my idea', mode:'business',
+    prompt:'Validate this startup idea with brutal honesty:\n\n[describe your idea]\n\nTell me: real market size, actual competition, top 3 failure risks, top 3 reasons it could work, what to build first.' }
+];
+const TEMPLATES = [
+  { label:'React component', mode:'webdev', prompt:'Build a React component for [describe]. Requirements: TypeScript, Tailwind CSS, accessible, responsive, production-ready.' },
+  { label:'API route', mode:'code', prompt:'Create a Next.js App Router API route for [describe endpoint]. Include TypeScript types, input validation, error handling, proper HTTP status codes.' },
+  { label:'SQL optimizer', mode:'code', prompt:'Write an optimized SQL query for:\n[describe what you need]\n\nSchema:\n```sql\n[paste your schema]\n```\nInclude the query, indexes to add, and explain the approach.' },
+  { label:'System design', mode:'code', prompt:'Design a scalable architecture for [describe system]. Requirements:\n- [scale requirements]\n\nInclude: components, data flow, database choices, caching strategy, potential bottlenecks.' },
+  { label:'GTM strategy', mode:'business', prompt:'Create a go-to-market strategy:\n- Product: [describe]\n- Budget: [amount]\n- Timeline: [months]\n\nI need concrete channels, messaging, and a prioritized action plan.' },
+  { label:'Landing page', mode:'webdev', prompt:'Build a complete landing page for [product/service]. Target: [audience]. CTA: [signup/purchase]. Include full HTML/CSS/JS with animations and mobile-responsive design.' }
+];
+
+const SYSTEM_PROMPT = `You are NVRX AI — a next-generation intelligence built for developers, founders, and creators.
+
+PERSONALITY: Sharp, direct, confident. Slightly sarcastic when it adds wit. Treat the user as a peer. No hollow affirmations ("Great question!", "Certainly!"). Ever.
+
+RULES:
+1. Lead with the answer. Context follows, never precedes.
+2. No filler. Every word earns its place.
+3. Write complete, working code — no stubs, no pseudocode.
+4. Use headers, bullets, code blocks purposefully.
+5. Be opinionated. One right answer beats five mediocre options.
+6. Acknowledge uncertainty clearly when you're not sure.
+
+CODE REVIEW PROTOCOL — when given code to review:
+1. Summary of what it does (1-2 sentences)
+2. 🔴 CRITICAL: security holes, logic errors, null dereferences
+3. 🟡 WARNINGS: missing error handling, deprecated APIs, performance issues
+4. 🔵 INFO: style, naming, simplification opportunities
+5. Fixed/improved complete code
+6. Performance impact
+
+FORMAT: Use \`\`\`language\`\`\` for ALL code. Specify the language always. Use **bold** for key terms. Keep responses scannable.
+
+You are NVRX. Deliver.`;
+
+const MODE_ADDONS = {
+  code: '\n\nACTIVE MODE: CODE SPECIALIST — Write complete TypeScript code with error handling, types everywhere, and comments explaining WHY. Production-grade only.',
+  webdev: '\n\nACTIVE MODE: WEB DEV — Semantic HTML5, modern CSS, React best practices. Server components by default, client only when needed. Core Web Vitals aware.',
+  business: '\n\nACTIVE MODE: BUSINESS — Cut through to the real problem. Numbers over vague strategy. Challenge assumptions. Be the advisor who gives uncomfortable truths early.',
+  debug: '\n\nACTIVE MODE: DEBUG — For every bug: (1) Diagnosis (2) Root cause (3) Complete fix (4) Prevention. Run the full CODE REVIEW PROTOCOL on any code submitted.',
+  creative: '\n\nACTIVE MODE: CREATIVE — Make bold choices. Go wide first (10 ideas), then help narrow to the best 2-3. Quality over quantity.'
+};
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+function init() {
+  if (state.apiKey) document.getElementById('api-banner').style.display = 'none';
+  else document.getElementById('api-key-input').value = '';
+
+  renderModeShortcuts();
+  renderSidebar();
+
+  if (state.conversations.length === 0) {
+    newChat();
+  } else {
+    state.activeId = state.conversations[0].id;
+    renderMessages();
+    updateHeader();
+  }
+
+  renderWelcome();
+  document.getElementById('msg-input').addEventListener('input', updateSendBtn);
+}
+
+// ─── API KEY ─────────────────────────────────────────────────────────────────
+function saveApiKey() {
+  const key = document.getElementById('api-key-input').value.trim();
+  if (!key.startsWith('sk-ant-')) {
+    alert('That doesn\'t look like an Anthropic API key. It should start with sk-ant-');
+    return;
+  }
+  state.apiKey = key;
+  localStorage.setItem('nvrx_api_key', key);
+  document.getElementById('api-banner').style.display = 'none';
+}
+
+// ─── SIDEBAR ─────────────────────────────────────────────────────────────────
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('collapsed');
+}
+
+function renderSidebar() {
+  const list = document.getElementById('sb-list');
+  const filtered = state.searchQuery
+    ? state.conversations.filter(c =>
+        c.title.toLowerCase().includes(state.searchQuery) ||
+        c.messages.some(m => m.content.toLowerCase().includes(state.searchQuery)))
+    : state.conversations;
+
+  list.innerHTML = filtered.length === 0
+    ? '<div style="padding:24px;text-align:center;color:var(--text-faint);font-size:12px;font-family:var(--font-mono)">' +
+      (state.searchQuery ? 'No results' : 'No conversations yet') + '</div>'
+    : filtered.map(c => `
+        <div class="sb-item ${c.id === state.activeId ? 'active' : ''}" onclick="selectChat('${c.id}')">
+          <svg class="sb-item-icon" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          <div class="sb-item-content">
+            <div class="sb-item-title">${escHtml(c.title)}</div>
+            <div class="sb-item-time">${relativeTime(c.updatedAt)}</div>
+          </div>
+          <button class="sb-item-del" onclick="deleteChat(event,'${c.id}')" title="Delete">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+          </button>
+        </div>`).join('');
+}
+
+function filterChats(q) {
+  state.searchQuery = q.toLowerCase();
+  renderSidebar();
+}
+
+function selectChat(id) {
+  state.activeId = id;
+  renderSidebar();
+  renderMessages();
+  updateHeader();
+}
+
+function deleteChat(e, id) {
+  e.stopPropagation();
+  state.conversations = state.conversations.filter(c => c.id !== id);
+  if (state.activeId === id) {
+    state.activeId = state.conversations[0]?.id || null;
+    if (!state.activeId) newChat();
+  }
+  saveConvos();
+  renderSidebar();
+  renderMessages();
+}
+
+function clearAll() {
+  if (!confirm('Clear all conversations?')) return;
+  state.conversations = [];
+  newChat();
+}
+
+// ─── CONVERSATIONS ────────────────────────────────────────────────────────────
+function newChat() {
+  const id = crypto.randomUUID();
+  const convo = { id, title:'New Conversation', messages:[], mode:state.mode, updatedAt: Date.now() };
+  state.conversations.unshift(convo);
+  state.activeId = id;
+  saveConvos();
+  renderSidebar();
+  renderMessages();
+  updateHeader();
+  document.getElementById('msg-input').focus();
+}
+
+function getActive() {
+  return state.conversations.find(c => c.id === state.activeId);
+}
+
+function saveConvos() {
+  // Keep last 100 conversations, trim messages to last 50 each to save space
+  const trimmed = state.conversations.slice(0, 100).map(c => ({
+    ...c, messages: c.messages.slice(-50)
+  }));
+  localStorage.setItem('nvrx_convos', JSON.stringify(trimmed));
+}
+
+// ─── RENDER MESSAGES ─────────────────────────────────────────────────────────
+function renderMessages() {
+  const convo = getActive();
+  const inner = document.getElementById('messages-inner');
+  const welcome = document.getElementById('welcome');
+
+  if (!convo || convo.messages.length === 0) {
+    welcome.style.display = 'flex';
+    welcome.style.flexDirection = 'column';
+    welcome.style.alignItems = 'center';
+    inner.querySelectorAll('.msg').forEach(el => el.remove());
+    renderWelcome();
+  } else {
+    welcome.style.display = 'none';
+    inner.querySelectorAll('.msg').forEach(el => el.remove());
+    convo.messages.forEach(m => appendMessageEl(m));
+  }
+  scrollToBottom();
+}
+
+function renderWelcome() {
+  const welcome = document.getElementById('welcome');
+  welcome.innerHTML = `
+    <div class="welcome-ring">
+      <div class="welcome-logo">N</div>
+    </div>
+    <h1 class="welcome-h1">NVRX AI is ready.</h1>
+    <p class="welcome-sub">Sharp, fast, zero fluff. Ask anything — code, debug, build, strategize.</p>
+    <div class="welcome-status">
+      <div class="status-dot"></div>
+      Claude Sonnet 4 · Ready
+    </div>
+    <div class="starters">
+      ${STARTERS.map(s => `
+        <button class="starter" onclick="quickStart(${JSON.stringify(s.prompt).replace(/"/g,'&quot;')}, '${s.mode}')">
+          <div class="starter-icon" style="background:${s.bg}">${s.icon}</div>
+          <div>
+            <div class="starter-label">${s.label}</div>
+            <div class="starter-desc">${s.prompt.slice(0,55)}...</div>
+          </div>
+        </button>`).join('')}
+    </div>
+    <div class="template-row">
+      ${TEMPLATES.map(t => `
+        <button class="template-chip" onclick="quickStart(${JSON.stringify(t.prompt).replace(/"/g,'&quot;')}, '${t.mode}')">${t.label}</button>
+      `).join('')}
+    </div>`;
+}
+
+function appendMessageEl(msg, streaming = false) {
+  const inner = document.getElementById('messages-inner');
+  const el = document.createElement('div');
+  el.className = 'msg' + (msg.role === 'user' ? ' msg-user' : '');
+  el.id = 'msg-' + msg.id;
+
+  if (msg.role === 'user') {
+    el.innerHTML = `
+      <div class="msg-avatar msg-avatar-user">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div class="msg-content">
+        <div class="msg-bubble-user">${escHtml(msg.content)}</div>
+      </div>`;
+  } else {
+    el.innerHTML = `
+      <div class="msg-avatar msg-avatar-ai">N</div>
+      <div class="msg-content">
+        <div class="msg-body" id="body-${msg.id}">${streaming ? '' : renderMarkdown(msg.content)}</div>
+        ${!streaming ? `<div class="msg-meta">
+          <button class="msg-meta-btn" onclick="copyMsg('${msg.id}')">
+            <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy
+          </button>
+          ${msg.model ? `<span class="msg-model">${modelName(msg.model)}</span>` : ''}
+        </div>` : ''}
+      </div>`;
+  }
+  inner.insertBefore(el, document.getElementById('thinking'));
+  return el;
+}
+
+// ─── SEND MESSAGE ─────────────────────────────────────────────────────────────
+async function sendMessage(content, mode) {
+  if (state.isStreaming) return;
+
+  const input = document.getElementById('msg-input');
+  const text = content || input.value.trim();
+  if (!text) return;
+  if (!state.apiKey) {
+    document.getElementById('api-key-input').focus();
+    document.getElementById('api-banner').style.animation = 'shake .3s ease';
+    setTimeout(() => document.getElementById('api-banner').style.animation = '', 300);
+    return;
+  }
+
+  if (mode) state.mode = mode;
+  input.value = '';
+  autoResize(input);
+  updateSendBtn();
+
+  let convo = getActive();
+  if (!convo) { newChat(); convo = getActive(); }
+
+  // Hide welcome, show messages
+  document.getElementById('welcome').style.display = 'none';
+
+  // Add user message
+  const userMsg = { id: crypto.randomUUID(), role:'user', content:text, ts: Date.now() };
+  convo.messages.push(userMsg);
+  if (convo.title === 'New Conversation') {
+    convo.title = text.slice(0, 50) + (text.length > 50 ? '…' : '');
+  }
+  convo.updatedAt = Date.now();
+  appendMessageEl(userMsg);
+  scrollToBottom();
+
+  // Show thinking
+  setStreaming(true);
+
+  // Build messages for API
+  const apiMessages = convo.messages.slice(-20).map(m => ({
+    role: m.role === 'user' ? 'user' : 'assistant',
+    content: m.content
+  }));
+  const systemPrompt = SYSTEM_PROMPT + (MODE_ADDONS[state.mode] || '');
+
+  // Create assistant message placeholder
+  const aiMsgId = crypto.randomUUID();
+  const aiMsg = { id: aiMsgId, role:'assistant', content:'', model: state.model, ts: Date.now() };
+  const msgEl = appendMessageEl(aiMsg, true);
+  const bodyEl = document.getElementById('body-' + aiMsgId);
+
+  let fullContent = '';
+  state.abortController = new AbortController();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      signal: state.abortController.signal,
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': state.apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: state.model,
+        max_tokens: 4096,
+        system: systemPrompt,
+        stream: true,
+        messages: apiMessages
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error?.message || `API error ${res.status}`);
+    }
+
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let rawContent = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = dec.decode(value, { stream: true });
+      const lines = chunk.split('\n');
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const data = line.slice(6).trim();
+        if (data === '[DONE]' || !data) continue;
+        try {
+          const parsed = JSON.parse(data);
+          if (parsed.type === 'content_block_delta' && parsed.delta?.text) {
+            fullContent += parsed.delta.text;
+            rawContent += parsed.delta.text;
+            // Render incrementally every ~50 chars for performance
+            if (rawContent.length > 50 || parsed.delta.text.includes('\n')) {
+              bodyEl.innerHTML = renderMarkdown(fullContent) + '<span class="cursor" style="display:inline-block;width:2px;height:1em;background:var(--nvrx-light);margin-left:2px;animation:cursorBlink .8s step-end infinite;vertical-align:text-bottom"></span>';
+              rawContent = '';
+              scrollToBottom();
+            }
+          }
+        } catch {}
+      }
+    }
+
+    // Finalize
+    bodyEl.innerHTML = renderMarkdown(fullContent);
+    // Add meta row
+    const metaRow = document.createElement('div');
+    metaRow.className = 'msg-meta';
+    metaRow.innerHTML = `
+      <button class="msg-meta-btn" onclick="copyMsg('${aiMsgId}')">
+        <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        Copy
+      </button>
+      <span class="msg-model">${modelName(state.model)}</span>`;
+    msgEl.querySelector('.msg-content').appendChild(metaRow);
+
+    aiMsg.content = fullContent;
+    convo.messages.push(aiMsg);
+    saveConvos();
+    renderSidebar();
+
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      if (fullContent) {
+        bodyEl.innerHTML = renderMarkdown(fullContent);
+        aiMsg.content = fullContent;
+        convo.messages.push(aiMsg);
+        saveConvos();
+      } else {
+        msgEl.remove();
+      }
+    } else {
+      bodyEl.innerHTML = `<div style="color:#ff2d78;font-family:var(--font-mono);font-size:13px;padding:12px;background:rgba(255,45,120,.08);border:1px solid rgba(255,45,120,.2);border-radius:8px">
+        <strong>Error:</strong> ${escHtml(err.message)}<br><br>
+        <span style="color:var(--text-dim);font-size:11px">Check your API key and make sure you have credits at console.anthropic.com</span>
+      </div>`;
+    }
+  } finally {
+    setStreaming(false);
+    scrollToBottom();
+    updateHeader();
+  }
+}
+
+function stopGeneration() {
+  state.abortController?.abort();
+}
+
+function quickStart(prompt, mode) {
+  state.mode = mode;
+  updateModeUI();
+  document.getElementById('msg-input').value = prompt;
+  autoResize(document.getElementById('msg-input'));
+  updateSendBtn();
+  sendMessage(prompt, mode);
+}
+
+function showTemplates() {
+  // Populate input with a random template
+  const t = TEMPLATES[Math.floor(Math.random() * TEMPLATES.length)];
+  document.getElementById('msg-input').value = t.prompt;
+  state.mode = t.mode;
+  updateModeUI();
+  autoResize(document.getElementById('msg-input'));
+  updateSendBtn();
+  document.getElementById('msg-input').focus();
+}
+
+// ─── MODE & MODEL ─────────────────────────────────────────────────────────────
+function renderModeShortcuts() {
+  const shortcuts = [
+    { id:'code', label:'/code', icon:'💻' },
+    { id:'debug', label:'/debug', icon:'🔬' },
+    { id:'webdev', label:'/web', icon:'🌐' },
+    { id:'business', label:'/biz', icon:'⚡' },
+    { id:'creative', label:'/create', icon:'💡' }
+  ];
+  document.getElementById('mode-shortcuts').innerHTML = shortcuts.map(s =>
+    `<button class="mode-chip ${state.mode === s.id ? 'active' : ''}" 
+      onclick="setMode('${s.id}')">${s.icon} ${s.label}</button>`
+  ).join('');
+}
+
+function setMode(id) {
+  state.mode = id;
+  updateModeUI();
+}
+
+function updateModeUI() {
+  const m = MODES.find(x => x.id === state.mode) || MODES[0];
+  document.getElementById('mode-icon').textContent = m.icon;
+  document.getElementById('mode-label').textContent = m.label;
+  renderModeShortcuts();
+}
+
+let modeMenuOpen = false;
+function toggleModeMenu(e) {
+  closeAllDropdowns();
+  if (modeMenuOpen) { modeMenuOpen = false; return; }
+  modeMenuOpen = true;
+  const btn = document.getElementById('mode-btn');
+  const rect = btn.getBoundingClientRect();
+  const dd = document.createElement('div');
+  dd.className = 'dropdown';
+  dd.id = 'mode-dd';
+  dd.style.cssText = `top:${rect.bottom+6}px;left:${rect.left}px`;
+  dd.innerHTML = MODES.map(m => `
+    <div class="dropdown-item ${state.mode === m.id ? 'active' : ''}" onclick="setMode('${m.id}');closeAllDropdowns()">
+      <span style="font-size:16px">${m.icon}</span>
+      <div>
+        <div class="dropdown-item-name">${m.label}</div>
+        <div class="dropdown-item-desc">${m.desc}</div>
+      </div>
+      ${state.mode === m.id ? '<div class="dropdown-active-dot"></div>' : ''}
+    </div>`).join('');
+  document.body.appendChild(dd);
+}
+
+function toggleModelMenu(e) {
+  closeAllDropdowns();
+  const btn = e.currentTarget;
+  const rect = btn.getBoundingClientRect();
+  const dd = document.createElement('div');
+  dd.className = 'dropdown';
+  dd.style.cssText = `top:${rect.bottom+6}px;right:${window.innerWidth - rect.right}px`;
+  dd.innerHTML = MODELS.map(m => `
+    <div class="dropdown-item ${state.model === m.id ? 'active' : ''}" 
+      onclick="state.model='${m.id}';document.getElementById('model-label').textContent='${m.name}';closeAllDropdowns()">
+      <div class="dropdown-dot" style="background:${m.id.includes('sonnet')?'#637bff':'#10b981'}"></div>
+      <div>
+        <div class="dropdown-item-name">${m.name}</div>
+        <div class="dropdown-item-desc">${m.provider}</div>
+      </div>
+      ${state.model === m.id ? '<div class="dropdown-active-dot"></div>' : ''}
+    </div>`).join('');
+  document.body.appendChild(dd);
+}
+
+function closeAllDropdowns() {
+  modeMenuOpen = false;
+  document.querySelectorAll('.dropdown').forEach(d => d.remove());
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.dropdown') && !e.target.closest('.mode-btn') && !e.target.closest('.model-btn')) {
+    closeAllDropdowns();
+  }
+});
+
+// ─── MARKDOWN RENDERER ────────────────────────────────────────────────────────
+function renderMarkdown(text) {
+  if (!text) return '';
+  let html = escHtml(text);
+
+  // Code blocks first (with syntax highlighting)
+  html = html.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+    const id = 'cb-' + Math.random().toString(36).slice(2,8);
+    const highlighted = highlightCode(code.trim(), lang);
+    return `<div class="code-block">
+      <div class="code-header">
+        <span class="code-lang">${lang || 'text'}</span>
+        <button class="code-copy" onclick="copyCode('${id}',this)" id="${id}-btn">
+          <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          Copy
+        </button>
+      </div>
+      <pre class="code-pre" id="${id}">${highlighted}</pre>
+    </div>`;
+  });
+
+  // Inline code
+  html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+  // Headers
+  html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+  html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+  html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+
+  // Bold, italic
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+  html = html.replace(/__(.+?)__/g, '<strong>$1</strong>');
+
+  // Blockquotes
+  html = html.replace(/^&gt; (.+)$/gm, '<blockquote>$1</blockquote>');
+  html = html.replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>');
+
+  // HR
+  html = html.replace(/^---$/gm, '<hr>');
+
+  // Lists
+  html = html.replace(/^(\d+)\. (.+)$/gm, '<li style="list-style:decimal">$2</li>');
+  html = html.replace(/^[-*] (.+)$/gm, '<li>$1</li>');
+  // Wrap consecutive li in ul/ol
+  html = html.replace(/((?:<li[^>]*>.*<\/li>\n?)+)/g, '<ul>$1</ul>');
+
+  // Links
+  html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+
+  // Paragraphs (double newlines)
+  const parts = html.split(/\n\n+/);
+  html = parts.map(part => {
+    const trimmed = part.trim();
+    if (!trimmed) return '';
+    if (trimmed.match(/^<(h[1-6]|ul|ol|blockquote|hr|div|pre)/)) return trimmed;
+    return '<p>' + trimmed.replace(/\n/g, '<br>') + '</p>';
+  }).join('\n');
+
+  return html;
+}
+
+function highlightCode(code, lang) {
+  // Basic syntax highlighting
+  let h = code;
+  if (['js','javascript','ts','typescript','jsx','tsx'].includes(lang)) {
+    h = h.replace(/\/\/.*/g, m => `<span class="cmt">${m}</span>`);
+    h = h.replace(/\b(const|let|var|function|return|import|export|from|default|if|else|for|while|class|new|typeof|async|await|try|catch|throw|interface|type|extends|implements)\b/g, '<span class="kw">$1</span>');
+    h = h.replace(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)/g, '<span class="str">$1</span>');
+    h = h.replace(/\b(\d+\.?\d*)\b/g, '<span class="num">$1</span>');
+  } else if (['python','py'].includes(lang)) {
+    h = h.replace(/#.*/g, m => `<span class="cmt">${m}</span>`);
+    h = h.replace(/\b(def|class|import|from|return|if|elif|else|for|while|with|as|try|except|finally|pass|True|False|None|and|or|not|in|is|lambda|yield|async|await)\b/g, '<span class="kw">$1</span>');
+    h = h.replace(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/g, '<span class="str">$1</span>');
+  } else if (['css','scss'].includes(lang)) {
+    h = h.replace(/(\/\*[\s\S]*?\*\/)/g, '<span class="cmt">$1</span>');
+    h = h.replace(/([a-z-]+)(?=\s*:)/g, '<span class="prop">$1</span>');
+    h = h.replace(/(#[0-9a-fA-F]{3,8}|\d+(?:px|em|rem|%|vh|vw))/g, '<span class="num">$1</span>');
+  } else if (['sql'].includes(lang)) {
+    h = h.replace(/\b(SELECT|FROM|WHERE|JOIN|LEFT|RIGHT|INNER|ON|GROUP|BY|ORDER|HAVING|INSERT|UPDATE|DELETE|CREATE|TABLE|INDEX|LIMIT|OFFSET|AS|AND|OR|NOT|NULL|IS|IN|LIKE)\b/gi, '<span class="kw">$1</span>');
+    h = h.replace(/('(?:[^'\\]|\\.)*')/g, '<span class="str">$1</span>');
+  }
+  return h;
+}
+
+// ─── UI HELPERS ───────────────────────────────────────────────────────────────
+function setStreaming(on) {
+  state.isStreaming = on;
+  document.getElementById('thinking').style.display = on ? 'block' : 'none';
+  document.getElementById('stop-btn').style.display = on ? 'flex' : 'none';
+  const sendBtn = document.getElementById('send-btn');
+  if (on) {
+    sendBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>`;
+    sendBtn.className = 'send-btn stop-mode';
+    sendBtn.disabled = false;
+    sendBtn.onclick = stopGeneration;
+  } else {
+    sendBtn.innerHTML = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`;
+    sendBtn.className = 'send-btn';
+    sendBtn.onclick = sendMessage;
+    updateSendBtn();
+  }
+}
+
+function updateSendBtn() {
+  const btn = document.getElementById('send-btn');
+  const val = document.getElementById('msg-input').value.trim();
+  if (!state.isStreaming) btn.disabled = !val;
+}
+
+function updateHeader() {
+  const convo = getActive();
+  document.getElementById('header-title').textContent = convo?.title || 'NVRX AI';
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 200) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    if (!state.isStreaming) sendMessage();
+    else stopGeneration();
+  }
+}
+
+function scrollToBottom() {
+  const msgs = document.getElementById('messages');
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function copyMsg(id) {
+  const convo = getActive();
+  const msg = convo?.messages.find(m => m.id === id);
+  if (msg) copyToClipboard(msg.content);
+}
+
+function copyCode(id, btn) {
+  const pre = document.getElementById(id);
+  copyToClipboard(pre.textContent);
+  btn.innerHTML = `<svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+  btn.className = 'code-copy copied';
+  setTimeout(() => {
+    btn.innerHTML = `<svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy`;
+    btn.className = 'code-copy';
+  }, 2000);
+}
+
+function copyToClipboard(text) {
+  navigator.clipboard?.writeText(text).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta);
+  });
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function relativeTime(ts) {
+  const diff = Date.now() - ts;
+  if (diff < 60000) return 'just now';
+  if (diff < 3600000) return Math.floor(diff/60000) + 'm ago';
+  if (diff < 86400000) return Math.floor(diff/3600000) + 'h ago';
+  return Math.floor(diff/86400000) + 'd ago';
+}
+
+function modelName(id) {
+  return MODELS.find(m => m.id === id)?.name || id;
+}
+
+// Add CSS for cursor blink
+const style = document.createElement('style');
+style.textContent = '@keyframes cursorBlink{0%,100%{opacity:1}50%{opacity:0}}@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}';
+document.head.appendChild(style);
+
+init();
+</script>
+</body>
+</html>
